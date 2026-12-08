@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신현고 3과 단어테스트 - Towards a Greener Tomorrow</title>
+<style>
+:root{
+  --bg:#f3f6f1; --card:#ffffff; --ink:#1d2b24; --sub:#5c6d64; --line:#d8e0d9;
+  --main:#1f5a43; --main-d:#14402f; --water:#2a7f9e; --ok:#2b8a57; --okbg:#e3f4ea;
+  --no:#c4472f; --nobg:#fbe8e3; --hl:#fff4cc;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#101a15; --card:#18251e; --ink:#e8f0ea; --sub:#9db0a5; --line:#2b3d33;
+    --main:#4fb287; --main-d:#7fd1ab; --water:#6cc0dc; --ok:#58c98c; --okbg:#1b3a2a;
+    --no:#ff8b72; --nobg:#3d2019; --hl:#3a3418; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:1.35rem;margin:6px 0 2px;color:var(--main-d);letter-spacing:-.02em}
+.sub{color:var(--sub);font-size:.88rem;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.sec{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.sec:hover{border-color:var(--main)}
+.sec .t{font-weight:700;font-size:1.05rem}
+.sec .d{font-size:.84rem;color:var(--sub)}
+.sec .st{margin-left:auto;font-size:.85rem;font-weight:700;color:var(--water);white-space:nowrap}
+.sec .st.done{color:var(--ok)}
+.sec .st.go{color:var(--no)}
+.btn{font:inherit;border:0;border-radius:12px;padding:13px 16px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}
+.btn.p{background:var(--main);color:#fff}
+.btn.p:hover{background:var(--main-d)}
+.btn.s{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.w{background:var(--no);color:#fff}
+.small{font-size:.8rem;color:var(--sub);background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px;font-family:inherit}
+details summary{cursor:pointer;font-weight:700;color:var(--main-d)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:10px}
+td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;white-space:nowrap;padding-right:8px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top .name{font-weight:700;color:var(--main-d)}
+.top .cnt{margin-left:auto;font-size:.9rem;color:var(--sub)}
+.bar{height:7px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--main);transition:width .25s}
+.back{background:none;border:0;font:inherit;color:var(--sub);cursor:pointer;padding:4px}
+.q{min-height:120px;display:flex;flex-direction:column;justify-content:center}
+.q .lab{font-size:.78rem;color:var(--sub);margin-bottom:6px}
+.q .big{font-size:1.7rem;font-weight:800;letter-spacing:-.01em;word-break:break-word}
+.q .mid{font-size:1.15rem;font-weight:600;line-height:1.55}
+.blank{display:inline-block;min-width:80px;border-bottom:3px solid var(--water);text-align:center;color:transparent}
+.blank.f{color:var(--ok);font-weight:800;border-color:var(--ok)}
+.blank.x{color:var(--no);font-weight:800;border-color:var(--no)}
+.ko{font-size:.9rem;color:var(--sub);margin-top:8px}
+.opts{display:grid;gap:9px;margin-top:6px}
+.opt{font:inherit;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+  border-radius:12px;padding:13px 14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;font-size:1rem}
+.opt b{color:var(--water);min-width:1.1em}
+.opt:hover:not(:disabled){border-color:var(--main)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+.opt:disabled{cursor:default}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.92rem;background:var(--hl)}
+.fb.ok{background:var(--okbg)} .fb.no{background:var(--nobg)}
+.fb .h{font-weight:800;margin-bottom:2px}
+.score{text-align:center;padding:10px 0}
+.score .n{font-size:3rem;font-weight:800;color:var(--main-d);line-height:1.1}
+.score .m{color:var(--sub)}
+.wrong{border-left:4px solid var(--no);padding:8px 12px;margin:8px 0;background:var(--nobg);border-radius:8px;font-size:.9rem}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+// ===== 단어 데이터 (1~8번 전체 + 동그라미 친 9, 16, 19, 22, 29, 30번) =====
+var W = [
+ {n:1, w:"progress", pos:"동", ko:"진행되다", def:"to improve or develop over a period of time",
+  s:"The project is ___ faster than expected.", fill:"progressing", sk:"그 프로젝트는 예상보다 더 빠르게 진행되고 있다."},
+ {n:2, w:"predict", pos:"동", ko:"예측하다", def:"to say that an event or action will happen in the future",
+  s:"Experts ___ that the economy will improve next year.", fill:"predict", sk:"전문가들은 경제가 내년에 개선될 것이라고 예측한다."},
+ {n:3, w:"low-lying", pos:"형", ko:"(토지가) 낮은, 저지대의", def:"located at a level lower than the surrounding land",
+  s:"___ areas are more vulnerable to flooding.", fill:"Low-lying", sk:"낮은 지대는 홍수에 더 취약하다."},
+ {n:4, w:"at risk of", pos:"", ko:"~의 위험에 처한", def:"in danger of being harmed or damaged",
+  s:"The coastal city is ___ flooding due to the storm.", fill:"at risk of", sk:"해안 도시는 폭풍으로 인해 홍수의 위험에 처해 있다."},
+ {n:5, w:"factor", pos:"명", ko:"요인, 요소", def:"a fact or element that is part of a process or situation",
+  s:"Lack of experience was a key ___ in his failure.", fill:"factor", sk:"경험 부족은 그의 실패의 주요 요인이었다."},
+ {n:6, w:"glacier", pos:"명", ko:"빙하", def:"a large mass of ice that moves slowly over land, formed from compacted layers of snow",
+  s:"___s are important sources of freshwater.", fill:"Glacier", sk:"빙하는 중요한 담수 자원이다."},
+ {n:7, w:"enormous", pos:"형", ko:"거대한, 막대한", def:"extremely large in size, amount, or degree",
+  s:"The elephant is an ___ animal.", fill:"enormous", sk:"코끼리는 거대한 동물이다."},
+ {n:8, w:"fresh water", pos:"명", ko:"담수, 민물", def:"naturally occurring water that is not salty, and is suitable for consumption if clean or processed",
+  s:"Many countries are facing ___ shortages.", fill:"fresh water", sk:"많은 나라들이 담수 부족 문제에 직면해 있다."},
+ {n:9, w:"expansion", pos:"명", ko:"팽창", def:"the increase of something in size, number, or importance",
+  s:"The ___ of the city has caused traffic problems.", fill:"expansion", sk:"도시의 확장이 교통 문제를 일으켰다."},
+ {n:16, w:"affect", pos:"동", ko:"영향을 주다", def:"to cause a change or have an impact on something or someone",
+  s:"The cold weather can ___ your health.", fill:"affect", sk:"추운 날씨는 건강에 영향을 미칠 수 있다."},
+ {n:19, w:"flooding", pos:"명", ko:"홍수, 범람", def:"the overflow of water onto land",
+  s:"___ caused by the storm damaged many homes.", fill:"Flooding", sk:"폭풍으로 인한 홍수는 많은 집들이 피해를 입었다."},
+ {n:22, w:"unsuitable", pos:"형", ko:"적합하지 않은", def:"not right or appropriate for a particular purpose, person, or situation",
+  s:"The weather is ___ for outdoor activities today.", fill:"unsuitable", sk:"오늘 날씨는 야외 활동에 적합하지 않다."},
+ {n:29, w:"be unaware of", pos:"", ko:"~을 모르다", def:"to not know about something",
+  s:"I was ___ the deadline until the last minute.", fill:"unaware of", sk:"나는 마지막 순간까지 마감일을 몰랐다."},
+ {n:30, w:"awareness", pos:"명", ko:"인식", def:"knowledge or perception of a situation or fact",
+  s:"We need to raise ___ about pollution.", fill:"awareness", sk:"우리는 오염에 대한 인식을 높여야 한다."}
+];
+var SECS = [
+ {id:"e2k", name:"영한", desc:"영어 단어를 보고 알맞은 뜻 고르기"},
+ {id:"k2e", name:"한영", desc:"뜻을 보고 알맞은 영어 단어 고르기"},
+ {id:"def", name:"영영", desc:"영영풀이를 보고 알맞은 단어 고르기"},
+ {id:"clz", name:"문장 빈칸", desc:"문장의 빈칸에 알맞은 단어 고르기"}
+];
+var KEY = "shinhyun_L3_vocab_v1";
+var app = document.getElementById("app");
+var store = load();
+var cur = null; // {sec, run}
+
+function load(){ try{ var d = JSON.parse(localStorage.getItem(KEY)); if(d && d.runs) return d; }catch(e){} return {runs:{}, best:{}}; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function koLabel(i){ var x=W[i]; return (x.pos ? "["+x.pos+"] " : "") + x.ko; }
+
+function buildQ(wi){
+  var same = [], other = [];
+  for(var i=0;i<W.length;i++){ if(i===wi) continue; (W[i].pos && W[i].pos===W[wi].pos ? same : other).push(i); }
+  var d = shuffle(same).concat(shuffle(other)).slice(0,3);
+  return {w:wi, opts:shuffle(d.concat([wi])), pick:null};
+}
+function newRun(sec, idxs, retry){
+  return {qs: shuffle(idxs).map(buildQ), i:0, done:false, retry:!!retry};
+}
+
+// ===== 홈 =====
+function home(){
+  cur = null;
+  var h = '<h1>3과 단어테스트</h1><p class="sub">신현고등학교 2학기 · Towards a Greener Tomorrow · '+W.length+'단어</p>';
+  SECS.forEach(function(s){
+    var r = store.runs[s.id], st = "시작하기", cls = "";
+    if(r && !r.done){ st = "이어하기 "+r.i+"/"+r.qs.length; cls = "go"; }
+    else if(store.best[s.id] != null){ st = "최고 "+store.best[s.id]+"/"+W.length; cls = "done"; }
+    h += '<button class="card sec" data-sec="'+s.id+'"><div><div class="t">'+s.name+'</div><div class="d">'+s.desc+'</div></div><div class="st '+cls+'">'+st+'</div></button>';
+  });
+  h += '<div class="card"><details><summary>단어 목록 미리 보기</summary><table>';
+  W.forEach(function(x){ h += '<tr><td>'+esc(x.w)+'</td><td>'+esc(koLabel(W.indexOf(x)))+'</td></tr>'; });
+  h += '</table></details></div>';
+  h += '<div style="text-align:center"><button class="small" id="reset">기록 모두 지우기</button></div>';
+  app.innerHTML = h;
+  app.querySelectorAll("[data-sec]").forEach(function(b){
+    b.addEventListener("click", function(){ start(b.getAttribute("data-sec")); });
+  });
+  document.getElementById("reset").addEventListener("click", function(){
+    if(confirm("저장된 진행 상황과 점수를 모두 지울까요?")){ store = {runs:{}, best:{}}; save(); home(); }
+  });
+}
+
+function start(sec){
+  var r = store.runs[sec];
+  if(!r || r.done){
+    r = newRun(sec, W.map(function(_,i){return i;}), false);
+    store.runs[sec] = r; save();
+  }
+  cur = {sec:sec, run:r};
+  render();
+}
+
+// ===== 문제 =====
+function render(){
+  var sec = SECS.filter(function(s){return s.id===cur.sec;})[0], r = cur.run;
+  if(r.i >= r.qs.length){ return result(); }
+  var q = r.qs[r.i], x = W[q.w], answered = q.pick !== null;
+  var h = '<div class="top"><button class="back" id="home">← 홈</button><span class="name">'+sec.name+(r.retry?' · 틀린 문제':'')+'</span><span class="cnt">'+(r.i+1)+' / '+r.qs.length+'</span></div>';
+  h += '<div class="bar"><i style="width:'+(r.i/r.qs.length*100)+'%"></i></div>';
+  h += '<div class="card q">';
+  if(cur.sec==="e2k"){
+    h += '<div class="lab">이 단어의 뜻은?</div><div class="big">'+esc(x.w)+'</div>';
+  } else if(cur.sec==="k2e"){
+    h += '<div class="lab">이 뜻에 알맞은 영어 단어는?</div><div class="big">'+esc(koLabel(q.w))+'</div>';
+  } else if(cur.sec==="def"){
+    h += '<div class="lab">이 영영풀이에 알맞은 단어는?</div><div class="mid">'+esc(x.def)+'</div>';
+  } else {
+    var sent = esc(x.s).replace("___", '<span class="blank'+(answered?(q.pick===q.w?' f':' x'):'')+'">'+(answered?esc(x.fill):'&nbsp;')+'</span>');
+    h += '<div class="lab">빈칸에 알맞은 단어는? (문장에 맞게 형태가 바뀔 수 있어요)</div><div class="mid">'+sent+'</div><div class="ko">'+esc(x.sk)+'</div>';
+  }
+  h += '</div><div class="opts">';
+  q.opts.forEach(function(oi, k){
+    var label = (cur.sec==="e2k") ? koLabel(oi) : W[oi].w;
+    var c = "opt";
+    if(answered){ if(oi===q.w) c += " ok"; else if(oi===q.pick) c += " no"; }
+    h += '<button class="'+c+'" data-o="'+oi+'"'+(answered?' disabled':'')+'><b>'+(k+1)+'</b><span>'+esc(label)+'</span></button>';
+  });
+  h += '</div>';
+  if(answered){
+    var ok = q.pick===q.w;
+    h += '<div class="fb '+(ok?'ok':'no')+'"><div class="h">'+(ok?'정답! 👍':'오답')+'</div>'
+      + '<b>'+esc(x.w)+'</b> · '+esc(koLabel(q.w))+'<br><span style="color:var(--sub)">'+esc(x.def)+'</span></div>';
+    h += '<button class="btn p" id="next">'+(r.i+1>=r.qs.length?'결과 보기':'다음 문제')+'</button>';
+  }
+  app.innerHTML = h;
+  document.getElementById("home").addEventListener("click", home);
+  app.querySelectorAll("[data-o]").forEach(function(b){
+    b.addEventListener("click", function(){ choose(parseInt(b.getAttribute("data-o"),10)); });
+  });
+  var nx = document.getElementById("next");
+  if(nx) nx.addEventListener("click", next);
+}
+function choose(oi){
+  var q = cur.run.qs[cur.run.i];
+  if(q.pick !== null) return;
+  q.pick = oi; save(); render();
+}
+function next(){
+  cur.run.i++;
+  if(cur.run.i >= cur.run.qs.length){ cur.run.done = true; }
+  save(); render();
+}
+
+// ===== 결과 =====
+function result(){
+  var r = cur.run, sec = SECS.filter(function(s){return s.id===cur.sec;})[0];
+  var wrong = r.qs.filter(function(q){return q.pick !== q.w;});
+  var right = r.qs.length - wrong.length;
+  if(!r.retry){ store.best[cur.sec] = Math.max(store.best[cur.sec]||0, right); }
+  save();
+  var h = '<div class="top"><button class="back" id="home">← 홈</button><span class="name">'+sec.name+(r.retry?' · 틀린 문제':'')+' 결과</span></div>';
+  h += '<div class="card score"><div class="n">'+right+' / '+r.qs.length+'</div><div class="m">'+
+    (wrong.length===0 ? '모두 맞혔어요! 🎉' : '틀린 문제 '+wrong.length+'개')+'</div></div>';
+  wrong.forEach(function(q){
+    var x = W[q.w];
+    h += '<div class="wrong"><b>'+esc(x.w)+'</b> · '+esc(koLabel(q.w))+'</div>';
+  });
+  if(wrong.length){ h += '<button class="btn w" id="retry">틀린 문제 다시 풀기</button>'; }
+  if(r.retry){ h += '<button class="btn s" id="full">'+sec.name+' 처음부터 다시</button>'; }
+  else { h += '<button class="btn s" id="again">처음부터 다시</button>'; }
+  h += '<button class="btn s" id="home2">홈으로</button>';
+  app.innerHTML = h;
+  document.getElementById("home").addEventListener("click", home);
+  document.getElementById("home2").addEventListener("click", home);
+  var rt = document.getElementById("retry");
+  if(rt) rt.addEventListener("click", function(){
+    var run = newRun(cur.sec, wrong.map(function(q){return q.w;}), true);
+    store.runs[cur.sec] = run; save(); cur.run = run; render();
+  });
+  var again = document.getElementById("again") || document.getElementById("full");
+  if(again) again.addEventListener("click", function(){
+    delete store.runs[cur.sec]; save(); start(cur.sec);
+  });
+}
+
+// 키보드: 1~4 선택, Enter/스페이스 다음
+document.addEventListener("keydown", function(e){
+  if(!cur || cur.run.i >= cur.run.qs.length) return;
+  var q = cur.run.qs[cur.run.i];
+  if(q.pick === null && e.key >= "1" && e.key <= "4"){
+    var oi = q.opts[parseInt(e.key,10)-1]; if(oi !== undefined) choose(oi);
+  } else if(q.pick !== null && (e.key==="Enter" || e.key===" ")){
+    e.preventDefault(); next();
+  }
+});
+
+home();
+</script>
+</body>
+</html>
